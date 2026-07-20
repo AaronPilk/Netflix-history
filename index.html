@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<title>Watched — A Decade of Netflix</title>
+<meta name="description" content="Ten years of Netflix viewing history. 6,968 plays, 675 shows, 1,118 movies.">
+<link rel="preconnect" href="https://itunes.apple.com">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<nav class="nav glass">
+  <div class="nav-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">Watched<span class="brand-sub">·history</span></span>
+    </div>
+    <div class="segmented" role="tablist" id="segmented">
+      <button class="seg-btn active" data-view="dashboard" role="tab">Overview</button>
+      <button class="seg-btn" data-view="library" role="tab">Library</button>
+      <button class="seg-btn" data-view="history" role="tab">History</button>
+    </div>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">◐</button>
+  </div>
+</nav>
+
+<!-- ============ DASHBOARD ============ -->
+<main id="view-dashboard" class="view active">
+  <header class="hero">
+    <p class="hero-eyebrow" id="heroRange">2016 — 2026</p>
+    <h1 class="hero-title">A decade of<br><span class="grad-text">everything watched.</span></h1>
+    <p class="hero-sub" id="heroSub">Every episode. Every movie. One place.</p>
+  </header>
+
+  <section class="stat-grid" id="statGrid"><!-- stat cards injected --></section>
+
+  <section class="chart-grid">
+    <div class="card float chart-card span-2">
+      <div class="card-head"><h3>Viewing activity</h3><span class="card-tag" id="activityTag">monthly plays</span></div>
+      <div class="chart-wrap tall"><canvas id="chartActivity"></canvas></div>
+    </div>
+    <div class="card float chart-card">
+      <div class="card-head"><h3>Shows vs. movies</h3></div>
+      <div class="chart-wrap donut"><canvas id="chartType"></canvas></div>
+    </div>
+    <div class="card float chart-card">
+      <div class="card-head"><h3>Plays by year</h3></div>
+      <div class="chart-wrap"><canvas id="chartYear"></canvas></div>
+    </div>
+    <div class="card float chart-card span-2">
+      <div class="card-head"><h3>Most-watched shows</h3><span class="card-tag">episodes played</span></div>
+      <div class="chart-wrap tall"><canvas id="chartTop"></canvas></div>
+    </div>
+    <div class="card float chart-card">
+      <div class="card-head"><h3>Day of the week</h3></div>
+      <div class="chart-wrap"><canvas id="chartDow"></canvas></div>
+    </div>
+    <div class="card float chart-card">
+      <div class="card-head"><h3>Binge records</h3></div>
+      <ul class="record-list" id="recordList"></ul>
+    </div>
+  </section>
+</main>
+
+<!-- ============ LIBRARY ============ -->
+<main id="view-library" class="view">
+  <div class="toolbar">
+    <div class="search-wrap glass-input">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M21 21l-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="libSearch" placeholder="Search 1,700+ titles…" autocomplete="off">
+    </div>
+    <div class="filter-row">
+      <div class="segmented mini" id="libFilter">
+        <button class="seg-btn active" data-f="all">All</button>
+        <button class="seg-btn" data-f="show">Shows</button>
+        <button class="seg-btn" data-f="movie">Movies</button>
+      </div>
+      <select id="libSort" class="glass-input select">
+        <option value="count">Most watched</option>
+        <option value="recent">Recently watched</option>
+        <option value="az">A – Z</option>
+      </select>
+    </div>
+  </div>
+  <p class="result-count" id="libCount"></p>
+  <section class="poster-grid" id="posterGrid"></section>
+  <div class="load-more-wrap"><button id="libMore" class="pill-btn">Show more</button></div>
+</main>
+
+<!-- ============ HISTORY ============ -->
+<main id="view-history" class="view">
+  <div class="toolbar">
+    <div class="search-wrap glass-input">
+      <svg viewBox="0 0 24 24" class="icon"><path d="M21 21l-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="histSearch" placeholder="Search all 6,968 plays…" autocomplete="off">
+    </div>
+  </div>
+  <p class="result-count" id="histCount"></p>
+  <div class="card float table-card">
+    <table class="hist-table">
+      <thead><tr><th>Date</th><th>Title</th><th class="hide-sm">Season</th><th class="hide-sm">Episode</th><th>Type</th></tr></thead>
+      <tbody id="histBody"></tbody>
+    </table>
+  </div>
+  <div class="pager" id="histPager"></div>
+</main>
+
+<!-- ============ DETAIL MODAL ============ -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal glass-strong" id="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <div class="modal-hero">
+      <div class="modal-poster" id="modalPoster"></div>
+      <div class="modal-meta">
+        <h2 id="modalTitle"></h2>
+        <p class="modal-stats" id="modalStats"></p>
+        <div class="modal-chips" id="modalChips"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <h4>Watch log</h4>
+      <ul class="episode-list" id="modalEpisodes"></ul>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>Built from 6,968 plays · Aug 2016 → Jul 2026 · Artwork via iTunes Search</p>
+</footer>
+
+</body>
+</html>
